@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <DefineConstants>$(DefineConstants);CLOUDPORT_CORE</DefineConstants>
+    <PackageId>CloudPort.Core</PackageId>
+    <Version>0.3.2</Version>
+    <Authors>CloudPort contributors</Authors>
+    <Description>面向 Windows x64 的 iCloud 云盘开发库，无需图形界面。支持中国大陆区（云上贵州）、按需传输、进度回调和文件管理。需配套 rclone-cn.exe。</Description>
+    <PackageTags>icloud;cloudport;rclone;windows;file-transfer</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/ericwang20060218-byte/CloudPort</RepositoryUrl>
+    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Security" />
+    <Compile Include="../CloudPort/Engine.cs" Link="Engine.cs" />
+    <Compile Include="../CloudPort/Operations.cs" Link="Operations.cs" />
+    <None Update="README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

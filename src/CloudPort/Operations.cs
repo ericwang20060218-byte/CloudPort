@@ -3,8 +3,12 @@ using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading;
+#if CLOUDPORT_CORE
+namespace CloudPort.Core {
+#else
 namespace CloudPort {
-public partial class Engine {
+#endif
+internal partial class Engine {
  static string Leaf(string p){return p.Substring(p.LastIndexOf('/')+1);}
  static string Temporary(string dir,string tag){return Join(dir,"CloudPort-"+tag+"-"+Guid.NewGuid().ToString("N")+".tmp");}
  static bool Unchanged(Entry a,Entry b){

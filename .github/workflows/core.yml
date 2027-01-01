@@ -1,0 +1,59 @@
+name: Publish CloudPort.Core
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  nuget:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ericwang20060218-byte/CloudPort'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      NUGET_PACKAGES: ${{ runner.temp }}/nuget-cache
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Pack the shared engine
+        run: dotnet pack src/CloudPort.Core/CloudPort.Core.csproj -c Release -o build/feed -p:RepositoryCommit=$env:GITHUB_SHA
+      - name: Verify package contents and prepare the pinned engine
+        shell: pwsh
+        run: |
+          $pkg = (Get-Item build/feed/*.nupkg).FullName
+          $zip = [IO.Compression.ZipFile]::OpenRead($pkg)
+          try {
+            $zip.Entries.FullName
+            if (!$zip.GetEntry("lib/net48/CloudPort.Core.dll") -or !$zip.GetEntry("README.md") -or !$zip.GetEntry("LICENSE")) { throw "Incomplete package" }
+            if ($zip.Entries.FullName -match '\.(exe|key|conf|log)$') { throw "Unexpected package contents" }
+          } finally { $zip.Dispose() }
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v0.3.2/CloudPort-Windows-x64.zip"
+          Invoke-WebRequest $url -OutFile build/client.zip
+          if ((Get-FileHash build/client.zip).Hash -ne '3c3b636dd1d713ca0624fec1b31e3d682445a1c4a88268ff2dd1fb7a703a13f8') { throw 'Unexpected client archive' }
+          Expand-Archive build/client.zip tools
+      - name: Restore from the local package only
+        run: dotnet restore samples/CoreDemo/CoreDemo.csproj --source "$PWD/build/feed"
+      - name: Run offline consumer against the NuGet package
+        run: dotnet run --project samples/CoreDemo/CoreDemo.csproj -c Release --no-restore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CloudPort.Core
+          path: build/feed/*.nupkg
+          if-no-files-found: error
+          retention-days: 7
+      - name: Publish to GitHub Packages
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $source = "https://nuget.pkg.github.com/$env:GITHUB_REPOSITORY_OWNER/index.json"
+          dotnet nuget push (Get-Item build/feed/*.nupkg).FullName --source $source --api-key $env:GH_TOKEN
+          if ($LASTEXITCODE) { throw 'Publish failed' }
+      - name: Inspect published package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "users/$env:GITHUB_REPOSITORY_OWNER/packages/nuget/CloudPort.Core" --jq '{name, visibility, html_url, repository: .repository.full_name}'

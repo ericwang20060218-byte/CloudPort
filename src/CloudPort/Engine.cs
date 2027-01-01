@@ -8,7 +8,11 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Web.Script.Serialization;
 using System.Text.RegularExpressions;
+#if CLOUDPORT_CORE
+namespace CloudPort.Core {
+#else
 namespace CloudPort {
+#endif
 public class Entry {
  public string Name {get;set;} public bool IsDir {get;set;} public long Size {get;set;}
  public string ModTime {get;set;} public string ID {get;set;}
@@ -23,7 +27,11 @@ public class Entry {
  public string Date {get{var t=Timestamp;return t.HasValue?t.Value.ToLocalTime().ToString("yyyy-MM-dd  HH:mm"):"—";}}
  public string DateInfo {get{return Timestamp.HasValue?"修改时间（本地时区）  "+Date:"iCloud 未提供修改时间";}}
 }
+#if CLOUDPORT_CORE
+internal class Item {
+#else
 public class Item {
+#endif
  public bool Up,Folder;public string Local,Path;public string Name{get;set;}
  public string Direction {get{return Up?"上传":"下载";}}
  public string Destination {get{return Up?"/"+Path:Local;}}
@@ -42,21 +50,24 @@ public class Item {
   State+="\n预计剩余 "+(t>=3600?t/3600+" 小时 "+t%3600/60+" 分":t>=60?t/60+" 分 "+t%60+" 秒":t+" 秒");
  }
 }
-public partial class Engine {
+internal partial class Engine {
  readonly string exe=System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"rclone-cn.exe");
  public readonly string home;
  readonly string config,cache,keyfile;
  string key,offline;
+ readonly bool sessionIsolated;
  public bool LocalTest {get{return offline!=null;}}
  public bool Saved{get{return File.Exists(config)&&File.Exists(keyfile);}}
  public bool Remember{get;private set;}
  public static string Format(double x){string[] unit={"B","KiB","MiB","GiB","TiB"};int i=0;while(x>=1024&&i<4){i++;x/=1024;}return x.ToString(i==0?"0":"0.##")+" "+unit[i];}
- public Engine(string sandbox=null){
+ public Engine(string sandbox=null):this(sandbox,null){}
+ internal Engine(string sandbox,string sessionDirectory){
+  sessionIsolated=sessionDirectory!=null;
 #if CLOUDPORT_PROJECT_DATA
   home=sandbox??Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"..","..","private","CloudPort","cn-v1"));
   if(sandbox==null&&!Directory.Exists(home))throw new IOException("未找到项目的私有数据目录。请从原安装位置启动云港。");
 #else
-  home=sandbox??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CloudPort","cn-v1");
+  home=sandbox??sessionDirectory??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CloudPort","cn-v1");
 #endif
   Directory.CreateDirectory(home);
   if(sandbox!=null)offline=System.IO.Path.Combine(home,"remote");
@@ -187,8 +198,9 @@ public partial class Engine {
   Entry conflict=null;
   FileInfo previous=null;
   string input=System.IO.Path.GetFullPath(local).TrimEnd('\\')+"\\";
-  if(!LocalTest){
+  if(!LocalTest||sessionIsolated){
    var roots=new List<string>{Directory.GetParent(home).FullName};
+   if(sessionIsolated)roots.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CloudPort"));
    // Protect the legacy private folder when running from a local build tree.
    var output=new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
    if(output.Parent!=null&&output.Parent.Parent!=null){

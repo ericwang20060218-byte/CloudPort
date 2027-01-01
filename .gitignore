@@ -14,6 +14,8 @@ private/
 *.exe
 *.dll
 *.zip
+*.nupkg
+*.snupkg
 *.bin
 *.err
 .env*
