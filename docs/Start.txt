@@ -1,0 +1,20 @@
+﻿云港 CloudPort  |  Windows 11 x64  |  中国大陆区 iCloud 云盘
+
+1. 完整解压 ZIP，保留 CloudPort.exe 和 rclone-cn.exe 在同一目录。
+   双击 CloudPort.exe。无需安装、挂载盘符或手动运行 rclone。
+2. 点击“连接 iCloud 云盘”，在弹出的 rclone 窗口按云港首页提示登录。
+   service 选 drive。不要分享账户密码、验证码或配置文件。
+3. 双击打开云端目标文件夹，拖入文件或文件夹，核对路径后确认上传。
+   在“传输列表”查看速度和进度。建议先用小文件试传。
+4. 等待“已完成 · 大小匹配”后再关机。暂不支持单文件断点续传。
+
+上传保留电脑原件。云港不建立同步文件夹、网盘盘符或文件资源管理器入口。
+主动下载会在本机保存副本。其他软件已配置的同步和挂载不受影响。
+删除、移动、覆盖会修改云端，也可能影响其他设备。重要资料请另留备份。
+
+临时登录会在正常关闭时尝试清理。在共用电脑上请勿勾选记住登录，
+并在离开前点击“退出登录”。用户数据目录为 %LOCALAPPDATA%\CloudPort\cn-v1。
+
+获取新版本  https://github.com/ericwang20060218-byte/CloudPort/releases/latest
+源码与说明  https://github.com/ericwang20060218-byte/CloudPort
+本程序未签名。云港与随附 rclone 的许可分别见 LICENSE、rclone-LICENSE.txt。

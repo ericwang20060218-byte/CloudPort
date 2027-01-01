@@ -7,6 +7,12 @@ class Tests {
  static void Ensure(bool v,string s){if(!v)throw new Exception("failed "+s);Console.WriteLine("PASS "+s);}
  static string Hash(string p){using(var f=File.OpenRead(p))using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(f));}
  static void Main(){
+  var progress=new Item();
+  progress.Report(680L<<20,1025L<<20,5L<<20);
+  Ensure(Math.Abs(progress.Percent-66.34)<0.01&&progress.State.Contains("1 分 9 秒"),"large file progress and ETA");
+  progress.Report(10,0,0);Ensure(progress.ProgressLabel=="—"&&!progress.State.Contains("预计"),"unknown total");
+  progress.Report(100,100,10);Ensure(progress.Percent<100&&!progress.State.Contains("预计"),"pending verification");
+  progress.Folder=true;progress.Report(1,10,2);Ensure(!progress.State.Contains("预计"),"no ETA for changing folder totals");
   var dir=Path.Combine(Directory.GetCurrentDirectory(),"work","verify-"+Guid.NewGuid().ToString("N"));
   var e=new Engine(dir);e.Validate();e.Login();e.Save();Ensure(e.Saved&&!File.ReadAllText(Path.Combine(dir,"cloud.conf")).Contains("type = local"),"encrypted config");
   e=new Engine(dir);e.Resume();Ensure(e.List("").Count==0,"DPAPI reopen");

@@ -28,6 +28,19 @@ public class Item {
  public string Direction {get{return Up?"上传":"下载";}}
  public string Destination {get{return Up?"/"+Path:Local;}}
  public string State {get;set;} public double Percent {get;set;}
+ public string ProgressLabel {get{return Percent>0?Percent.ToString("0.#")+"%":"—";}}
+ public void Report(long bytes,long total,double rate){
+  // Reserve 100% for the size check and any confirmed replacement.
+  Percent=total>0?Math.Min(99.9,100.0*bytes/total):0;
+  State=Engine.Format(bytes)+(total>0?" / "+Engine.Format(total):"");
+  if(rate<=0||Double.IsInfinity(rate)||Double.IsNaN(rate))return;
+  State+="   "+Engine.Format(rate)+"/s";
+  if(bytes<=0||total<=bytes||Folder)return;
+  double seconds=Math.Ceiling((total-bytes)/rate);
+  if(seconds>86400)return;
+  int t=(int)seconds;
+  State+="\n预计剩余 "+(t>=3600?t/3600+" 小时 "+t%3600/60+" 分":t>=60?t/60+" 分 "+t%60+" 秒":t+" 秒");
+ }
 }
 public partial class Engine {
  readonly string exe=System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"rclone-cn.exe");

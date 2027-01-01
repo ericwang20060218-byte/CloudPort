@@ -12,7 +12,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Windows.Media.Imaging;
 using Dialog=System.Windows.Forms.FolderBrowserDialog;
-[assembly:System.Reflection.AssemblyFileVersion("0.3.1.0")]
+[assembly:System.Reflection.AssemblyFileVersion("0.3.2.0")]
 namespace CloudPort {
 partial class App {
  Window win; Engine engine; DataGrid files,tasks;
@@ -53,7 +53,7 @@ partial class App {
   B("Pause").IsEnabled=running||pending.Count>0||paused;
   B("Clear").IsEnabled=rows.Any(x=>x.State.StartsWith("已完成")||x.State.StartsWith("未完成")||x.State.StartsWith("已跳过"));
   B("QueueTab").Content="传输列表"+(rows.Count==0?"":"   "+rows.Count);
-  Text("Summary",running?"正在传输   ·   等待 "+pending.Count+" 项":pending.Count>0?"队列暂停   ·   等待 "+pending.Count+" 项":files.Items.Count+" 个项目");
+  Text("Summary",running?"正在传输   ·   等待 "+pending.Count+" 项":pending.Count>0?"队列暂停   ·   等待 "+pending.Count+" 项":viewQueue?rows.Count+" 项传输":files.Items.Count+" 个项目");
   Show("Empty",!listing&&files.Items.Count==0);
  }
  void RenderQueue(){tasks.Items.Refresh();Paint();}
@@ -72,7 +72,7 @@ partial class App {
    if(listing||busy||running||files.SelectedItem==null||ItemsControl.ContainerFromElement(files,e.OriginalSource as DependencyObject)==null)return;
    var entry=(Entry)files.SelectedItem;
    if(entry.IsDir){try{await Load(Engine.Join(path,entry.Name));}catch(Exception x){Fail(x);}}
-   else Status("已选中 "+entry.Name+"。点击“下载所选文件”选择保存位置。");
+   else Status("已选中 "+entry.Name+"。点击“下载”选择保存位置。");
   };
   B("Create").Click+=async(s,e)=>{
    string name=Ask();if(name==null)return;
@@ -148,8 +148,7 @@ partial class App {
    Item item=pending.Dequeue();item.State="正在检查…";RenderQueue();tasks.ScrollIntoView(item);Status(item.Direction+"  ·  "+item.Name);
    try{
     await Task.Run(()=>engine.Copy(item,(n,b,r)=>win.Dispatcher.InvokeAsync(()=>{
-      item.Percent=b>0?Math.Min(99.8,100.0*n/b):0;
-      item.State=Engine.Format(n)+" / "+Engine.Format(b)+"   "+Engine.Format(r)+"/s";tasks.Items.Refresh();
+      item.Report(n,b,r);tasks.Items.Refresh();
     }),()=>win.Dispatcher.InvokeAsync(()=>{item.State="正在核对大小…";tasks.Items.Refresh();}),ConfirmOverwrite));
     item.State="已完成 · 大小匹配";item.Percent=100;
    }catch(OperationCanceledException x){item.State="已跳过 · "+x.Message;skipped++;}
@@ -210,7 +209,14 @@ partial class App {
     CheckDialog("upload");if(Confirm("将 1 个项目上传至 iCloud 云盘 / ？\n\n文档.txt\n\n保留本地原件。"))throw new Exception("upload cancel");
     CheckDialog("overwrite");if(ConfirmOverwrite("确认覆盖云端同名文件？\n\n旧文件    /资料/文稿.txt   ·   2 KiB\n替换为    本地文稿.txt   ·   3 KiB\n\n核对新文件大小后将删除旧版，其他设备也会看到更改。无法保证恢复旧版。"))throw new Exception("overwrite cancel");
     CheckDialog("delete");try{engine.Delete("",new[]{sample},m=>Approval(m,true));throw new Exception("delete cancel");}catch(OperationCanceledException){}
-    viewQueue=true;rows.Add(new Item{Up=true,Name="大文件测试.bin",Path="大文件测试.bin",State="已完成 · 大小匹配",Percent=100});RenderQueue();win.UpdateLayout();await win.Dispatcher.InvokeAsync(()=>tasks.UpdateLayout(),System.Windows.Threading.DispatcherPriority.ApplicationIdle);await Task.Delay(900);Shot(System.IO.Path.Combine(preview,"queue.png"));win.Close();
+    viewQueue=true;
+    rows.Add(new Item{Up=true,Name="照片备份",Path="照片备份",State="已完成 · 大小匹配",Percent=100,Folder=true});
+    var movie=new Item{Up=true,Name="旅行记录：海边.mp4",Path="旅行记录：海边.mp4"};
+    movie.Report(680L<<20,1025L<<20,5L<<20);rows.Add(movie);
+    var next=new Item{Up=true,Name="行程资料.zip",Path="行程资料.zip",State="等待中"};
+    rows.Add(next);pending.Enqueue(next);running=true;RenderQueue();
+    win.UpdateLayout();await win.Dispatcher.InvokeAsync(()=>tasks.UpdateLayout(),System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+    await Task.Delay(900);Shot(System.IO.Path.Combine(preview,"queue.png"));running=false;pending.Clear();win.Close();
    };
   }
   ConnectEvents();Paint();if(engine.Saved)Status("已找到此 Windows 用户保存的登录。点击连接后才会读取云盘。");
