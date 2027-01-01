@@ -2,9 +2,23 @@
 
 在 Windows x64 程序里使用云港的 iCloud 云盘传输和文件管理功能。面向 **.NET Framework 4.8**，与云港桌面版共用引擎代码，无需引用 WPF。
 
+## 安装 0.3.2
+
+**免登录下载**　将 [CloudPort.Core.0.3.2.nupkg](https://github.com/ericwang20060218-byte/CloudPort/releases/download/v0.3.2/CloudPort.Core.0.3.2.nupkg) 原样放入项目下的 `packages-local` 目录。在项目目录运行以下命令。
+
+```powershell
+dotnet add package CloudPort.Core --version 0.3.2 --source .\packages-local
+```
+
+**通过 [GitHub Packages](https://github.com/users/ericwang20060218-byte/packages/nuget/package/CloudPort.Core) 安装**　先按 [GitHub NuGet 身份验证说明](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-nuget-registry) 配置包源 `https://nuget.pkg.github.com/ericwang20060218-byte/index.json`。即使包已公开，使用该源仍需认证。请勿将令牌提交到代码仓库。
+
+```powershell
+dotnet add package CloudPort.Core --version 0.3.2
+```
+
 ## 运行条件
 
-1. 在项目中引用 NuGet 包 `CloudPort.Core`，目标框架设为 `net48`，平台设为 x64。
+1. 目标框架设为 `net48`，平台设为 x64。
 2. 从 [云港 v0.3.2 免安装包](https://github.com/ericwang20060218-byte/CloudPort/releases/download/v0.3.2/CloudPort-Windows-x64.zip) 中取出 `rclone-cn.exe`，放在**调用程序的 EXE 旁边**。NuGet 包不捆绑该引擎。分发时保留 `rclone-LICENSE.txt`。
 3. 仅支持固定版本的 rclone（`v1.77.0-beta.10970.babfeb468`）。库在启动时校验 SHA-256，值为 `5097229E540A7E6BF26FCDFC0AB1A124F9076575583927C94A226793B7CE8BB2`。
 

@@ -14,8 +14,6 @@
 
 **建议使用中国大陆出口 IP 直连云上贵州。** 请尽量避免让云港流量经过 VPN 或代理。它们可能改变网络出口或延长传输路径，导致登录或传输超时。若遇到超时，请先确认云港流量走直连线路，再重试。
 
-[遇到问题？请在 GitHub Issues 反馈](https://github.com/ericwang20060218-byte/CloudPort/issues)。请勿公开账户信息、验证码、配置文件或真实云盘截图。
-
 ![云港传输列表，展示上传进度、速度、预计剩余时间和等待中的文件](docs/queue.png)
 
 ## 为什么用云港
@@ -61,7 +59,15 @@
 
 **[CloudPort.Core](src/CloudPort.Core/README.md)** 将云港的传输与文件管理功能封装成 NuGet 包，适用于 Windows x64 上的 .NET Framework 4.8 项目。支持单向上传、下载、进度回调、目录浏览、移动、重命名与删除确认。各会话使用独立配置。
 
-[查看 API 与接入示例](src/CloudPort.Core/README.md) · [运行本地沙盒示例](samples/CoreDemo)
+[**下载 CloudPort.Core 0.3.2 (.nupkg)**](https://github.com/ericwang20060218-byte/CloudPort/releases/download/v0.3.2/CloudPort.Core.0.3.2.nupkg) · [GitHub Packages](https://github.com/users/ericwang20060218-byte/packages/nuget/package/CloudPort.Core) · [API 文档](src/CloudPort.Core/README.md) · [本地沙盒示例](samples/CoreDemo)
+
+无需登录 GitHub 即可使用上方下载链接。把 `.nupkg` 原样放到项目的 `packages-local` 文件夹，在目标框架为 `net48` 的项目目录中运行以下命令。
+
+```powershell
+dotnet add package CloudPort.Core --version 0.3.2 --source .\packages-local
+```
+
+从上方 Windows 免安装版中取出 `rclone-cn.exe` 放到调用程序的 EXE 旁。先用 `CloudPortClient.OpenSandbox()` 离线试跑，再用 `CloudPortClient.Connect()` 连接真实云盘。
 
 ## 复制、修改和商用
 
@@ -100,3 +106,5 @@ cd CloudPort
 **[⬇ 下载 Windows x64 免安装版 ZIP](https://github.com/ericwang20060218-byte/CloudPort/releases/latest/download/CloudPort-Windows-x64.zip)**　·　[所有版本](https://github.com/ericwang20060218-byte/CloudPort/releases)　·　[校验文件](https://github.com/ericwang20060218-byte/CloudPort/releases/latest/download/CloudPort-Windows-x64.zip.sha256)
 
 下载后完整解压，打开 `CloudPort.exe`。GitHub 自动生成的 “Source code” 压缩包仅含源码。
+
+[遇到问题？请在 GitHub Issues 反馈](https://github.com/ericwang20060218-byte/CloudPort/issues)。请勿公开账户信息、验证码、配置文件或真实云盘截图。
