@@ -79,6 +79,10 @@ cd CloudPort
 
 ---
 
+## 致谢
+
+感谢 **OpenAI Codex** 协助开发云港的传输进度和剩余时间显示功能，编写并运行离线测试，整理使用文档，以及制作和验证 Windows 免安装包。
+
 ## 下载云港
 
 **[⬇ 下载 Windows x64 免安装版 ZIP](https://github.com/ericwang20060218-byte/CloudPort/releases/latest/download/CloudPort-Windows-x64.zip)**　·　[所有版本](https://github.com/ericwang20060218-byte/CloudPort/releases)　·　[校验文件](https://github.com/ericwang20060218-byte/CloudPort/releases/latest/download/CloudPort-Windows-x64.zip.sha256)
